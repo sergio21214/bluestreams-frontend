@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import IptvSection from '@/components/admin/IptvSection';
+import MusicLibrarySection from '@/components/admin/MusicLibrarySection';
 import MusicSection from '@/components/admin/MusicSection';
 import OverviewSection from '@/components/admin/OverviewSection';
 import ProfilesSection from '@/components/admin/ProfilesSection';
@@ -24,6 +25,7 @@ const TABS: {
   { id: 'iptv', label: 'IPTV' },
   { id: 'queue', label: 'Queue' },
   { id: 'music', label: 'Music' },
+  { id: 'library', label: 'Music library' },
   { id: 'system', label: 'System' }
 ];
 
@@ -142,6 +144,8 @@ export default function AdminPage() {
         {tab === 'queue' && <QueueSection />}
 
         {tab === 'music' && <MusicSection />}
+
+        {tab === 'library' && <MusicLibrarySection />}
 
         {tab === 'system' && <SystemSection />}
 

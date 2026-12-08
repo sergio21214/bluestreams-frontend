@@ -11,6 +11,7 @@ export type AdminTab =
   | 'iptv'
   | 'queue'
   | 'music'
+  | 'library'
   | 'system';
 
 export type AdminUser = {
@@ -56,6 +57,17 @@ export type QueueStatus = {
   processing: string[];
   waiting: string[];
   failed: string[];
+};
+
+export type MusicMediaItem = {
+  id: number;
+  title?: string | null;
+  artist?: string | null;
+  album?: string | null;
+  genre?: string | null;
+  filename?: string | null;
+  durationMs?: number | null;
+  poster?: string | null;
 };
 
 export type SystemHealthCheck = {
