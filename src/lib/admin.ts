@@ -70,6 +70,13 @@ export type MusicMediaItem = {
   poster?: string | null;
 };
 
+export type MusicMediaPage = {
+  items: MusicMediaItem[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
 export type SystemHealthCheck = {
   name: string;
   status: string;

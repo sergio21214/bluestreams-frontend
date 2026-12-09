@@ -3,13 +3,12 @@
 import {
   useCallback,
   useEffect,
-  useMemo,
   useState
 } from 'react';
 
 import {
   adminJson,
-  type MusicMediaItem
+  type MusicMediaPage
 } from '@/lib/admin';
 
 import {
@@ -41,9 +40,12 @@ function display(value?: string | null): string {
 }
 
 export default function MusicLibrarySection() {
-  const [items, setItems] = useState<MusicMediaItem[]>([]);
+  const [page, setPage] = useState<MusicMediaPage | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
+  const [missingGenre, setMissingGenre] = useState(false);
+  const [offset, setOffset] = useState(0);
   const [genre, setGenre] = useState('');
   const [artist, setArtist] = useState('');
   const [loading, setLoading] = useState(true);
@@ -55,11 +57,24 @@ export default function MusicLibrarySection() {
     setLoading(true);
 
     try {
-      const data = await adminJson<MusicMediaItem[]>(
-        '/admin/music/media?limit=150'
+      const params = new URLSearchParams({
+        limit: '150',
+        offset: String(offset)
+      });
+
+      if (search) {
+        params.set('search', search);
+      }
+
+      if (missingGenre) {
+        params.set('missingGenre', 'true');
+      }
+
+      const data = await adminJson<MusicMediaPage>(
+        `/admin/music/media?${params.toString()}`
       );
 
-      setItems(data);
+      setPage(data);
       setSelected(new Set());
       setError('');
     } catch (err) {
@@ -71,7 +86,7 @@ export default function MusicLibrarySection() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [missingGenre, offset, search]);
 
   useEffect(() => {
     const initial = setTimeout(load, 0);
@@ -79,29 +94,29 @@ export default function MusicLibrarySection() {
     return () => clearTimeout(initial);
   }, [load]);
 
-  const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const next = searchInput.trim();
 
-    if (!term) {
-      return items;
-    }
+      if (next !== search) {
+        setSearch(next);
+        setOffset(0);
+      }
+    }, 300);
 
-    return items.filter((item) =>
-      [
-        item.title,
-        item.artist,
-        item.album,
-        item.genre,
-        item.filename
-      ].some((value) =>
-        (value ?? '').toLowerCase().includes(term)
-      )
-    );
-  }, [items, search]);
+    return () => clearTimeout(timer);
+  }, [searchInput, search]);
 
-  const allFilteredSelected =
-    filtered.length > 0 &&
-    filtered.every((item) => selected.has(item.id));
+  const items = page?.items ?? [];
+  const total = page?.total ?? 0;
+  const limit = page?.limit ?? 150;
+  const pageOffset = page?.offset ?? offset;
+  const start = total === 0 ? 0 : pageOffset + 1;
+  const end = Math.min(pageOffset + items.length, total);
+
+  const allPageSelected =
+    items.length > 0 &&
+    items.every((item) => selected.has(item.id));
 
   function toggleItem(id: number) {
     setSelected((previous) => {
@@ -117,18 +132,30 @@ export default function MusicLibrarySection() {
     });
   }
 
-  function toggleAllFiltered() {
+  function toggleAllPage() {
     setSelected((previous) => {
       const next = new Set(previous);
 
-      if (allFilteredSelected) {
-        filtered.forEach((item) => next.delete(item.id));
+      if (allPageSelected) {
+        items.forEach((item) => next.delete(item.id));
       } else {
-        filtered.forEach((item) => next.add(item.id));
+        items.forEach((item) => next.add(item.id));
       }
 
       return next;
     });
+  }
+
+  function toggleMissingGenre() {
+    setMissingGenre((current) => !current);
+    setOffset(0);
+  }
+
+  function resetFilters() {
+    setSearchInput('');
+    setSearch('');
+    setMissingGenre(false);
+    setOffset(0);
   }
 
   async function applyUpdate() {
@@ -174,15 +201,15 @@ export default function MusicLibrarySection() {
         }
       );
 
+      setGenre('');
+      setArtist('');
+      await load();
+
       setMessage(
         `Updated ${result.updated} item${
           result.updated === 1 ? '' : 's'
         }.`
       );
-
-      setGenre('');
-      setArtist('');
-      await load();
     } catch (err) {
       setError(
         err instanceof Error
@@ -198,7 +225,7 @@ export default function MusicLibrarySection() {
     <div className="space-y-6">
       <SectionTitle
         title="Music library"
-        subtitle="150 most recent music items. Select one or more songs to update their genre or artist."
+        subtitle="Browse the latest 150 songs, search the full library, or filter songs without a genre."
         action={
           <Button variant="secondary" onClick={load}>
             Refresh
@@ -263,47 +290,50 @@ export default function MusicLibrarySection() {
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-[260px] flex-1">
             <TextInput
-              value={search}
+              value={searchInput}
               onChange={(event) =>
-                setSearch(event.target.value)
+                setSearchInput(event.target.value)
               }
-              placeholder="Filter by title, artist, album, genre or filename..."
+              placeholder="Search by title, artist, album, genre or filename..."
             />
           </div>
 
           <label className="flex items-center gap-2 text-sm text-zinc-300">
             <input
               type="checkbox"
-              checked={allFilteredSelected}
-              onChange={toggleAllFiltered}
-              disabled={filtered.length === 0}
+              checked={missingGenre}
+              onChange={toggleMissingGenre}
               className="h-4 w-4 rounded border-white/20 accent-blue-500"
             />
-            Select all filtered
+            Only missing genre
           </label>
 
-          <Button
-            variant="ghost"
-            onClick={() => setSelected(new Set())}
-            disabled={selected.size === 0}
-          >
-            Clear
+          <Button variant="ghost" onClick={resetFilters}>
+            Reset
           </Button>
 
           <span className="text-xs text-zinc-500">
-            {filtered.length} shown · {selected.size} selected
+            {selected.size} selected
           </span>
+
+          {loading && (
+            <Spinner label="Loading..." />
+          )}
         </div>
 
         <div className="mt-4 max-h-[65vh] overflow-y-auto rounded-xl border border-white/5">
-          {loading && items.length === 0 ? (
+          {loading && !page ? (
             <div className="p-6">
               <Spinner label="Loading music items..." />
             </div>
-          ) : filtered.length === 0 ? (
+          ) : items.length === 0 ? (
             <EmptyState
-              title="No music items found"
-              description="Try a different filter or refresh the list."
+              title="No songs found"
+              description={
+                search || missingGenre
+                  ? 'Try a different search or remove the missing-genre filter.'
+                  : 'No music items found.'
+              }
             />
           ) : (
             <table className="w-full min-w-[900px] border-collapse text-left text-sm">
@@ -312,9 +342,10 @@ export default function MusicLibrarySection() {
                   <th className="w-10 px-3 py-3">
                     <input
                       type="checkbox"
-                      checked={allFilteredSelected}
-                      onChange={toggleAllFiltered}
-                      aria-label="Select all filtered songs"
+                      checked={allPageSelected}
+                      onChange={toggleAllPage}
+                      disabled={items.length === 0}
+                      aria-label="Select all songs on this page"
                       className="h-4 w-4 rounded border-white/20 accent-blue-500"
                     />
                   </th>
@@ -327,7 +358,7 @@ export default function MusicLibrarySection() {
               </thead>
 
               <tbody>
-                {filtered.map((item) => {
+                {items.map((item) => {
                   const checked = selected.has(item.id);
 
                   return (
@@ -387,6 +418,36 @@ export default function MusicLibrarySection() {
               </tbody>
             </table>
           )}
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs text-zinc-500">
+            Showing {start}–{end} of {total}
+          </span>
+
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              onClick={() =>
+                setOffset(Math.max(0, offset - limit))
+              }
+              disabled={loading || pageOffset === 0}
+            >
+              Previous
+            </Button>
+
+            <Button
+              variant="secondary"
+              onClick={() => setOffset(offset + limit)}
+              disabled={
+                loading ||
+                total === 0 ||
+                pageOffset + items.length >= total
+              }
+            >
+              Next
+            </Button>
+          </div>
         </div>
       </Card>
     </div>
