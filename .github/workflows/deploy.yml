@@ -47,8 +47,11 @@ jobs:
 
       - name: Deploy frontend
         run: |
-          cd /mnt/bluestreams/BackUp/repos/bluestreams
-          docker compose up -d frontend
+          (
+            flock 9
+            cd /mnt/bluestreams/BackUp/repos/bluestreams
+            docker compose up -d frontend
+          ) 9>/tmp/bluestreams-compose-deploy.lock
 
       - name: Verify frontend
         run: |
