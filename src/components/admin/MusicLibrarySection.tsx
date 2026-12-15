@@ -48,6 +48,7 @@ export default function MusicLibrarySection() {
   const [offset, setOffset] = useState(0);
   const [genre, setGenre] = useState('');
   const [artist, setArtist] = useState('');
+  const [trackNumberInput, setTrackNumberInput] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -166,9 +167,31 @@ export default function MusicLibrarySection() {
 
     const trimmedGenre = genre.trim();
     const trimmedArtist = artist.trim();
+    const trimmedTrackNumber = trackNumberInput.trim();
+    const parsedTrackNumber = trimmedTrackNumber
+      ? Number(trimmedTrackNumber)
+      : null;
 
-    if (!trimmedGenre && !trimmedArtist) {
-      setError('Enter a genre or artist to update.');
+    if (
+      parsedTrackNumber !== null &&
+      (!Number.isInteger(parsedTrackNumber) ||
+        parsedTrackNumber < 1)
+    ) {
+      setError('Track number must be a positive integer.');
+      return;
+    }
+
+    if (parsedTrackNumber !== null && selected.size > 1) {
+      setError('Select a single song to set its track number.');
+      return;
+    }
+
+    if (
+      !trimmedGenre &&
+      !trimmedArtist &&
+      parsedTrackNumber === null
+    ) {
+      setError('Enter a genre, artist or track number to update.');
       return;
     }
 
@@ -176,6 +199,7 @@ export default function MusicLibrarySection() {
       ids: number[];
       genre?: string;
       artist?: string;
+      trackNumber?: number;
     } = {
       ids: Array.from(selected)
     };
@@ -186,6 +210,10 @@ export default function MusicLibrarySection() {
 
     if (trimmedArtist) {
       payload.artist = trimmedArtist;
+    }
+
+    if (parsedTrackNumber !== null) {
+      payload.trackNumber = parsedTrackNumber;
     }
 
     setSaving(true);
@@ -203,6 +231,7 @@ export default function MusicLibrarySection() {
 
       setGenre('');
       setArtist('');
+      setTrackNumberInput('');
       await load();
 
       setMessage(
@@ -264,6 +293,24 @@ export default function MusicLibrarySection() {
                   setArtist(event.target.value)
                 }
                 placeholder="e.g. Daft Punk"
+              />
+            </Field>
+          </div>
+
+          <div className="w-40">
+            <Field
+              label="Track #"
+              hint="Applies to one selected song."
+            >
+              <TextInput
+                type="number"
+                min={1}
+                step={1}
+                value={trackNumberInput}
+                onChange={(event) =>
+                  setTrackNumberInput(event.target.value)
+                }
+                placeholder="Optional"
               />
             </Field>
           </div>
@@ -353,6 +400,7 @@ export default function MusicLibrarySection() {
                   <th className="px-3 py-3">Artist</th>
                   <th className="px-3 py-3">Album</th>
                   <th className="px-3 py-3">Genre</th>
+                  <th className="px-3 py-3">Track #</th>
                   <th className="px-3 py-3">Duration</th>
                 </tr>
               </thead>
@@ -407,6 +455,10 @@ export default function MusicLibrarySection() {
                         ) : (
                           <span className="text-zinc-500">—</span>
                         )}
+                      </td>
+
+                      <td className="px-3 py-2 text-zinc-400">
+                        {item.trackNumber ?? '—'}
                       </td>
 
                       <td className="px-3 py-2 text-zinc-400">

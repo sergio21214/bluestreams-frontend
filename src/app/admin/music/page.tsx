@@ -10,6 +10,7 @@ type DownloadJob = {
     title: string | null;
     artist: string | null;
     album: string | null;
+    trackNumber: number | null;
     youtubeId: string | null;
     thumbnailUrl: string | null;
     durationSeconds: number | null;
@@ -25,6 +26,7 @@ export default function AdminMusicPage() {
     const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
     const [url, setUrl] = useState('');
+    const [trackNumber, setTrackNumber] = useState('');
     const [jobs, setJobs] = useState<DownloadJob[]>([]);
     const [loading, setLoading] = useState(true);
     const [downloading, setDownloading] = useState(false);
@@ -114,6 +116,31 @@ export default function AdminMusicPage() {
             return;
         }
 
+        const trimmedTrackNumber = trackNumber.trim();
+        const parsedTrackNumber = trimmedTrackNumber
+            ? Number(trimmedTrackNumber)
+            : null;
+
+        if (
+            parsedTrackNumber !== null &&
+            (!Number.isInteger(parsedTrackNumber) ||
+                parsedTrackNumber < 1)
+        ) {
+            setError('Track number must be a positive integer.');
+            return;
+        }
+
+        const payload: {
+            url: string;
+            trackNumber?: number;
+        } = {
+            url: trimmedUrl
+        };
+
+        if (parsedTrackNumber !== null) {
+            payload.trackNumber = parsedTrackNumber;
+        }
+
         const token = getToken();
 
         if (!token) {
@@ -134,9 +161,7 @@ export default function AdminMusicPage() {
                         Authorization: `Bearer ${token}`,
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({
-                        url: trimmedUrl
-                    })
+                    body: JSON.stringify(payload)
                 }
             );
 
@@ -156,6 +181,7 @@ export default function AdminMusicPage() {
             const data = await response.json();
 
             setUrl('');
+            setTrackNumber('');
 
             if (data?.playlist) {
 
@@ -329,6 +355,7 @@ export default function AdminMusicPage() {
 
                     <div className="
                         flex
+                        flex-wrap
                         gap-3
                     ">
 
@@ -350,6 +377,33 @@ export default function AdminMusicPage() {
                             "
                             className="
                                 flex-1
+                                min-w-[280px]
+                                bg-slate-950
+                                border
+                                border-slate-700
+                                focus:border-blue-500
+                                outline-none
+                                rounded-xl
+                                px-5
+                                py-4
+                                transition
+                            "
+                        />
+
+                        <input
+                            type="number"
+                            min={1}
+                            step={1}
+                            value={trackNumber}
+                            onChange={(e) => {
+                                setTrackNumber(e.target.value);
+                                setError('');
+                                setMessage('');
+                            }}
+                            placeholder="Track #"
+                            title="Optional. Single song: track number. Playlist: starting track number (default 1)."
+                            className="
+                                w-40
                                 bg-slate-950
                                 border
                                 border-slate-700
@@ -387,6 +441,14 @@ export default function AdminMusicPage() {
                         </button>
 
                     </div>
+
+                    <p className="
+                        text-xs
+                        text-slate-500
+                        mt-3
+                    ">
+                        Track number is optional. For a single song it is saved as the track number; for a playlist it is the starting number (default 1).
+                    </p>
 
                     {message && (
                         <p className="
@@ -599,6 +661,12 @@ export default function AdminMusicPage() {
                                                 text-slate-500
                                                 mt-2
                                             ">
+
+                                                {job.trackNumber != null && (
+                                                    <span>
+                                                        Track #{job.trackNumber}
+                                                    </span>
+                                                )}
 
                                                 {job.durationSeconds != null && (
                                                     <span>

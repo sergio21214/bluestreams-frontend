@@ -66,6 +66,7 @@ export type MusicMediaItem = {
   album?: string | null;
   genre?: string | null;
   filename?: string | null;
+  trackNumber?: number | null;
   durationMs?: number | null;
   poster?: string | null;
 };
