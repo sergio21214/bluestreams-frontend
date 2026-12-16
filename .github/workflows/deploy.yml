@@ -4,14 +4,59 @@ on:
   push:
     branches:
       - dev
-
-concurrency:
-  group: bluestreams-compose
-  cancel-in-progress: false
+  pull_request:
 
 jobs:
-  deploy:
+  ci:
     runs-on: self-hosted
+
+    env:
+      NEXT_PUBLIC_API_URL: https://api.bluestreams.uk
+      NEXT_PUBLIC_MEDIA_URL: https://api.bluestreams.uk
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Run SAST with Semgrep
+        run: |
+          docker run --rm \
+            -v "$PWD/src:/src:ro" \
+            -w /src \
+            semgrep/semgrep:1.188.0 \
+            semgrep scan \
+            --config=p/ci \
+            --config=p/secrets \
+            --error \
+            --metrics=off \
+            --disable-version-check
+
+  deploy:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: self-hosted
+
+    concurrency:
+      group: bluestreams-compose-frontend
+      cancel-in-progress: false
 
     steps:
       - name: Verify Bluestreams disk
@@ -27,23 +72,21 @@ jobs:
           git fetch origin dev
           git reset --hard origin/dev
 
-      - name: Run SAST with Semgrep
-        run: |
-          cd /mnt/bluestreams/BackUp/repos/bluestreams-frontend
-          docker run --rm \
-            -v "$PWD/src:/src:ro" \
-            -w /src \
-            semgrep/semgrep:1.188.0 \
-            semgrep scan \
-            --config=p/ci \
-            --error \
-            --metrics=off \
-            --disable-version-check
-
       - name: Build frontend Docker image
         run: |
           cd /mnt/bluestreams/BackUp/repos/bluestreams
           docker compose build frontend
+
+      - name: Scan frontend image with Trivy
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v trivy-cache-frontend:/root/.cache/trivy \
+            aquasec/trivy:0.77.0 image \
+            --severity CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            bluestreams-frontend:latest
 
       - name: Deploy frontend
         run: |
