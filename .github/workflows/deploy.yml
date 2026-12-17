@@ -33,8 +33,19 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Run frontend tests with coverage
+        run: npm run test:coverage
+
       - name: Build
         run: npm run build
+
+      - name: SonarQube analysis
+        run: |
+          docker run --rm \
+            --network bluestreams-net \
+            -v "$PWD:/usr/src" \
+            --env-file /mnt/bluestreams/BackUp/repos/bluestreams/secrets/sonar.env \
+            sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0
 
       - name: Run SAST with Semgrep
         run: |
