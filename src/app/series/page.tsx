@@ -39,7 +39,8 @@ export default function SeriesPage() {
 
         setSeries(uniqueSeries);
 
-      });
+      })
+      .catch((err) => console.error(err));
 
   }, []);
 

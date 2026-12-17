@@ -62,7 +62,7 @@ export default function OverviewSection({
   }, []);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
   async function runAction(key: string, path: string) {
@@ -76,9 +76,9 @@ export default function OverviewSection({
       setMessage(text || 'Action started.');
 
       if (key !== 'retry') {
-        window.setTimeout(() => load(), 1500);
+        window.setTimeout(() => void load(), 1500);
       } else {
-        load();
+        void load();
       }
     } catch (err) {
       setError(

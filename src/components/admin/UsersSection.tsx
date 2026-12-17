@@ -78,7 +78,7 @@ export default function UsersSection({
   }, []);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
   async function createUser() {

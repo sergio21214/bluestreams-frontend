@@ -156,7 +156,7 @@ export default function LoginPage() {
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
-              login();
+              void login();
             }
           }}
           className="
@@ -180,7 +180,7 @@ export default function LoginPage() {
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
-              login();
+              void login();
             }
           }}
           className="

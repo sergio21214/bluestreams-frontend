@@ -53,7 +53,7 @@ export default function ProfilesSection() {
   }, []);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
   async function deleteProfile(profile: AdminProfile) {

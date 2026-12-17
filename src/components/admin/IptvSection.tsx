@@ -114,7 +114,7 @@ export default function IptvSection() {
   }, []);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
   async function importPlaylist(content: string) {

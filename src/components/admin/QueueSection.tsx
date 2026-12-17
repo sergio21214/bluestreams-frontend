@@ -71,7 +71,7 @@ export default function QueueSection() {
   }, []);
 
   useEffect(() => {
-    load();
+    void load();
 
     const timer = window.setInterval(load, 5000);
 

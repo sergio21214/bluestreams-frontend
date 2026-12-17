@@ -98,7 +98,7 @@ export default function VideoPreview({
       play();
     }
 
-    setup();
+    void setup();
 
     return () => {
       cancelled = true;

@@ -47,7 +47,7 @@ export default function SessionHeartbeat() {
       }
     }
 
-    heartbeat();
+    void heartbeat();
 
     const timer = setInterval(heartbeat, 20 * 60 * 1000);
 
