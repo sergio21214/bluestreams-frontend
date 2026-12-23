@@ -7,6 +7,7 @@ import {
   type SystemOverview
 } from '@/lib/admin';
 
+import TraceViewer from './TraceViewer';
 import {
   Alert,
   Badge,
@@ -428,6 +429,8 @@ export default function SystemSection() {
               ))}
             </div>
           </Card>
+
+          <TraceViewer />
 
           {(grafanaUrl || uptimeKumaUrl) && (
             <div className="flex flex-wrap gap-3">

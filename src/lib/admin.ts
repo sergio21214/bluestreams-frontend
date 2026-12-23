@@ -96,6 +96,44 @@ export type SystemAlert = {
   receivedAt?: string | null;
 };
 
+export type TraceSummary = {
+  traceId: string;
+  rootName?: string | null;
+  service?: string | null;
+  startTime?: string | null;
+  durationMs?: number | null;
+  spanCount?: number | null;
+  errorCount?: number | null;
+  status?: string | null;
+};
+
+export type TraceSpanView = {
+  spanId: string;
+  parentSpanId?: string | null;
+  name?: string | null;
+  service?: string | null;
+  kind?: string | null;
+  startTime?: string | null;
+  startOffsetMs?: number | null;
+  durationMs?: number | null;
+  status?: string | null;
+  statusMessage?: string | null;
+  attributes?: Record<string, unknown>;
+  events?: Array<Record<string, unknown>>;
+};
+
+export type TraceDetail = {
+  traceId: string;
+  rootName?: string | null;
+  service?: string | null;
+  status?: string | null;
+  startTime?: string | null;
+  durationMs?: number | null;
+  spanCount?: number | null;
+  errorCount?: number | null;
+  spans: TraceSpanView[];
+};
+
 export type SystemOverview = {
   generatedAt?: string;
   health?: {
