@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { useFavorites } from '@/app/context/FavoritesProvider';
 import { getProgressPercent } from '@/lib/progress';
 import type { MediaItem } from '@/lib/types';
 
@@ -15,6 +16,7 @@ export default function MediaCard({
 }) {
   const [hovered, setHovered] = useState(false);
   const [progress] = useState(() => getProgressPercent(item.id));
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const poster =
     item.poster && item.poster !== 'N/A'
@@ -22,6 +24,19 @@ export default function MediaCard({
       : item.thumbnailUrl;
 
   const preview = item.previewUrl || item.manifestUrl;
+  const title = item.title ?? item.name ?? 'Untitled';
+  const favorite = isFavorite(item.id);
+
+  function handleFavorite() {
+    void toggleFavorite({
+      id: item.id,
+      title,
+      poster: poster ?? null,
+      mediaType: item.mediaType,
+      genre: item.genre,
+      year: item.year
+    });
+  }
 
   return (
     <div
@@ -40,6 +55,7 @@ export default function MediaCard({
 
       <div
         className="
+          relative
           overflow-hidden
           rounded-2xl
           border
@@ -55,6 +71,44 @@ export default function MediaCard({
           group-hover:bg-white/[0.05]
         "
       >
+
+        <button
+          type="button"
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            handleFavorite();
+          }}
+          aria-label={
+            favorite
+              ? `Remove ${title} from favorites`
+              : `Add ${title} to favorites`
+          }
+          title={favorite ? 'Remove from My List' : 'Add to My List'}
+          className="
+            absolute
+            right-4
+            top-4
+            z-10
+            flex
+            h-9
+            w-9
+            items-center
+            justify-center
+            rounded-full
+            border
+            border-white/10
+            bg-black/55
+            text-base
+            text-white
+            backdrop-blur
+            transition
+            hover:border-blue-400/40
+            hover:bg-black/75
+          "
+        >
+          {favorite ? '♥' : '♡'}
+        </button>
 
         <Link
           href={`/title/${item.id}`}
@@ -144,7 +198,7 @@ export default function MediaCard({
           <Link href={`/title/${item.id}`}>
 
             <h3 className="truncate text-sm font-bold text-white transition group-hover:text-blue-300">
-              {item.title ?? item.name ?? 'Untitled'}
+              {title}
             </h3>
 
           </Link>

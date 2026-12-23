@@ -5,6 +5,7 @@ import AudioPlayer from '@/components/AudioPlayer';
 
 import { AudioPlayerProvider } from '@/app/context/AudioPlayerContext';
 import AuthProvider from "@/app/context/AuthProvider";
+import { FavoritesProvider } from '@/app/context/FavoritesProvider';
 import AuthGuard from "@/components/AuthGuard";
 import SessionHeartbeat from "@/components/SessionHeartbeat";
 
@@ -33,17 +34,19 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <AudioPlayerProvider>
           <AuthProvider>
-            <SessionHeartbeat />
+            <FavoritesProvider>
+              <SessionHeartbeat />
 
-            <div className="flex h-screen flex-col">
-              <AuthGuard>
-                <main className="flex-1 overflow-y-auto">
-                  {children}
-                </main>
+              <div className="flex h-screen flex-col">
+                <AuthGuard>
+                  <main className="flex-1 overflow-y-auto">
+                    {children}
+                  </main>
 
-                <AudioPlayer />
-              </AuthGuard>
-            </div>
+                  <AudioPlayer />
+                </AuthGuard>
+              </div>
+            </FavoritesProvider>
           </AuthProvider>
         </AudioPlayerProvider>
       </body>

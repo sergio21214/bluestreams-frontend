@@ -41,6 +41,12 @@ const SEARCH_NAV: NavItem = {
   icon: icon('M21 21l-4.35-4.35M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0z')
 };
 
+const FAVORITES_NAV: NavItem = {
+  href: '/favorites',
+  label: 'My List',
+  icon: icon('M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z')
+};
+
 const COLLECTION_NAV: NavItem[] = [
   {
     href: '/music/recent',
@@ -104,6 +110,10 @@ function sectionLabel(pathname: string): string {
 
   if (pathname.startsWith('/search')) {
     return 'Search';
+  }
+
+  if (pathname.startsWith('/favorites')) {
+    return 'My List';
   }
 
   if (pathname.startsWith('/title')) {
@@ -172,6 +182,7 @@ export default function SiteShell({
   const primaryNav: NavItem[] = [
     HOME_NAV,
     SEARCH_NAV,
+    FAVORITES_NAV,
     {
       href: '/music',
       label: isMusic ? 'Your Library' : 'Music',

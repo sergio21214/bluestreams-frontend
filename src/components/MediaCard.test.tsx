@@ -66,6 +66,10 @@ describe('MediaCard', () => {
 
     const progress = document.querySelector('.bg-blue-500');
     expect(progress).toHaveStyle({ width: '50%' });
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Add Movie to favorites' })
+    );
   });
 
   it('falls back to the thumbnail and placeholder when needed', () => {

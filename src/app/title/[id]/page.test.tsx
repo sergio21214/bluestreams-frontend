@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -87,6 +87,10 @@ describe('TitlePage', () => {
     expect(screen.getByRole('link', { name: 'Play' })).toHaveAttribute(
       'href',
       '/watch/42'
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Add to My List/ })
     );
   });
 

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { useFavorites } from '@/app/context/FavoritesProvider';
 import PageTopBar from '@/components/layout/PageTopBar';
 import SiteShell from '@/components/layout/SiteShell';
 
@@ -16,6 +17,7 @@ export default function TitlePage() {
 
   const [media, setMedia] = useState<any>(null);
   const [episodes, setEpisodes] = useState<any[]>([]);
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   useEffect(() => {
     fetch(`${API_URL}/media/${id}`)
@@ -52,6 +54,7 @@ export default function TitlePage() {
       : media.thumbnailUrl;
 
   const title = media.seriesTitle || media.title;
+  const favorite = isFavorite(media.id);
 
   return (
     <SiteShell>
@@ -125,37 +128,73 @@ export default function TitlePage() {
                 </p>
               )}
 
-              {media.mediaType === 'movie' && (
-                <Link
-                  href={`/watch/${media.id}`}
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+
+                {media.mediaType === 'movie' && (
+                  <Link
+                    href={`/watch/${media.id}`}
+                    className="
+                      inline-flex
+                      items-center
+                      gap-2
+                      rounded-full
+                      bg-white
+                      px-6
+                      py-3
+                      text-sm
+                      font-bold
+                      text-black
+                      shadow-xl
+                      transition
+                      hover:scale-105
+                      hover:bg-blue-50
+                    "
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="h-4 w-4"
+                    >
+                      <path d="M8 5v14l11-7L8 5z" />
+                    </svg>
+                    Play
+                  </Link>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    void toggleFavorite({
+                      id: media.id,
+                      title,
+                      poster: backdrop ?? null,
+                      mediaType: media.mediaType,
+                      genre: media.genre
+                    })
+                  }
                   className="
-                    mt-6
                     inline-flex
                     items-center
                     gap-2
                     rounded-full
-                    bg-white
+                    border
+                    border-white/25
+                    bg-white/10
                     px-6
                     py-3
                     text-sm
-                    font-bold
-                    text-black
-                    shadow-xl
+                    font-semibold
+                    text-white
+                    backdrop-blur
                     transition
-                    hover:scale-105
-                    hover:bg-blue-50
+                    hover:bg-white/20
                   "
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    className="h-4 w-4"
-                  >
-                    <path d="M8 5v14l11-7L8 5z" />
-                  </svg>
-                  Play
-                </Link>
-              )}
+                  {favorite ? '♥' : '♡'}{' '}
+                  {favorite ? 'In My List' : 'Add to My List'}
+                </button>
+
+              </div>
 
             </div>
 
