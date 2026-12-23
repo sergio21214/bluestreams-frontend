@@ -577,8 +577,10 @@ export default function WatchPage() {
 
       <main
         className="
+          relative
           min-h-screen
-          bg-black
+          overflow-hidden
+          bg-[#050b18]
           text-white
           flex
           items-center
@@ -586,8 +588,11 @@ export default function WatchPage() {
         "
       >
 
+        <div className="absolute -left-32 top-0 h-96 w-96 rounded-full bg-blue-600/20 blur-3xl" />
+
         <div
           className="
+            relative
             flex
             flex-col
             items-center
@@ -600,8 +605,8 @@ export default function WatchPage() {
               w-10
               h-10
               border-4
-              border-zinc-700
-              border-t-white
+              border-blue-500/20
+              border-t-blue-500
               rounded-full
               animate-spin
             "
@@ -609,6 +614,7 @@ export default function WatchPage() {
 
           <span
             className="
+              text-sm
               text-zinc-400
             "
           >
@@ -632,7 +638,7 @@ export default function WatchPage() {
     <main
       className="
         min-h-screen
-        bg-black
+        bg-[#050b18]
         text-white
       "
     >
@@ -644,10 +650,10 @@ export default function WatchPage() {
           sticky
           top-0
           z-50
-          bg-black/95
-          backdrop-blur
+          bg-[#050b18]/90
+          backdrop-blur-xl
           border-b
-          border-zinc-900
+          border-white/5
         "
       >
 
@@ -678,9 +684,11 @@ export default function WatchPage() {
               w-11
               h-11
               rounded-full
-              bg-zinc-900
-              hover:bg-zinc-800
-              active:bg-zinc-700
+              border
+              border-white/10
+              bg-white/5
+              hover:bg-white/10
+              active:bg-white/15
               transition
               shrink-0
             "
@@ -784,10 +792,13 @@ export default function WatchPage() {
               w-full
               aspect-video
               bg-black
-              rounded-xl
-              sm:rounded-2xl
+              rounded-2xl
+              border
+              border-white/10
               overflow-hidden
               shadow-2xl
+              shadow-black/40
+              sm:rounded-3xl
             "
           >
 
@@ -839,14 +850,27 @@ export default function WatchPage() {
             mt-6
             sm:mt-8
             max-w-5xl
+            rounded-2xl
+            border
+            border-white/5
+            bg-white/[0.03]
+            p-5
+            sm:rounded-3xl
+            sm:p-6
           "
         >
 
+          <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-blue-400/80">
+            Now playing
+          </p>
+
           <h2
             className="
+              mt-1
               text-2xl
+              font-black
+              tracking-tight
               sm:text-3xl
-              font-bold
             "
           >
             {media.title ||
@@ -859,8 +883,10 @@ export default function WatchPage() {
             <p
               className="
                 mt-3
+                text-sm
                 text-zinc-400
                 leading-relaxed
+                sm:text-base
               "
             >
               {media.description}

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
-import Navbar from '@/components/Navbar';
+import PageTopBar from '@/components/layout/PageTopBar';
+import SiteShell from '@/components/layout/SiteShell';
 import HlsPlayer from '@/components/tv/HlsPlayer';
 import LegacyChannels from '@/components/tv/LegacyChannels';
 import XtreamBrowser from '@/components/tv/XtreamBrowser';
@@ -135,28 +136,50 @@ export default function TVPage() {
   }
 
   return (
-    <>
-      <Navbar />
+    <SiteShell>
 
-      <main className="min-h-screen bg-[#050b18] px-4 pb-16 pt-24 text-white sm:px-6 lg:px-10">
+      <PageTopBar eyebrow="Browse" title="Live TV" />
+
+      <div className="p-4 pb-16 sm:p-6 lg:p-10">
 
         {!selected ? (
           <>
-            <header className="mb-8">
+            <section
+              className="
+                relative
+                mb-8
+                overflow-hidden
+                rounded-3xl
+                bg-gradient-to-br
+                from-cyan-600
+                via-blue-800
+                to-[#050b18]
+                p-6
+                sm:p-8
+                lg:p-10
+              "
+            >
 
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-blue-400/80">
-                Live TV
-              </p>
+              <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
+              <div className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-blue-400/20 blur-3xl" />
 
-              <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
-                Choose a provider
-              </h1>
+              <div className="relative">
 
-              <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-                Active IPTV accounts available for your profile.
-              </p>
+                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-blue-100/70">
+                  Live TV
+                </p>
 
-            </header>
+                <h2 className="mt-2 text-4xl font-black tracking-tight sm:text-5xl">
+                  Choose a provider
+                </h2>
+
+                <p className="mt-3 max-w-2xl text-sm text-blue-100/70">
+                  Active IPTV accounts available for your profile.
+                </p>
+
+              </div>
+
+            </section>
 
             {loading ? (
               <div className="flex justify-center py-24">
@@ -183,18 +206,17 @@ export default function TVPage() {
                       flex
                       items-center
                       gap-4
-                      rounded-2xl
+                      rounded-3xl
                       border
                       border-white/5
-                      bg-gradient-to-br
-                      from-white/[0.06]
-                      to-white/[0.02]
+                      bg-white/[0.03]
                       p-5
                       text-left
                       transition
+                      duration-300
+                      hover:-translate-y-0.5
                       hover:border-blue-500/40
-                      hover:from-blue-600/20
-                      hover:to-blue-900/10
+                      hover:bg-white/[0.05]
                     "
                   >
 
@@ -374,7 +396,7 @@ export default function TVPage() {
           </>
         )}
 
-      </main>
-    </>
+      </div>
+    </SiteShell>
   );
 }

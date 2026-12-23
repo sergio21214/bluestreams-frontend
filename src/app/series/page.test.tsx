@@ -17,8 +17,10 @@ vi.mock('next/link', () => ({
   )
 }));
 
-vi.mock('@/components/Navbar', () => ({
-  default: () => <div data-testid="navbar" />
+vi.mock('@/components/layout/SiteShell', () => ({
+  default: ({ children }: { children: ReactNode }) => (
+    <div data-testid="site-shell">{children}</div>
+  )
 }));
 
 import SeriesPage from './page';
@@ -31,6 +33,8 @@ describe('SeriesPage', () => {
 
   it('loads and deduplicates series cards', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
       json: async () => [
         { seriesTitle: 'Show A', poster: 'https://img.test/a.jpg' },
         { seriesTitle: 'Show A', poster: 'https://img.test/a2.jpg' },

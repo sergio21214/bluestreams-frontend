@@ -3,6 +3,9 @@
 
 import { useEffect, useState } from 'react';
 
+import PageTopBar from '@/components/layout/PageTopBar';
+import SiteShell from '@/components/layout/SiteShell';
+
 type DownloadJob = {
     id: number;
     url: string;
@@ -247,7 +250,7 @@ export default function AdminMusicPage() {
                 return 'bg-red-900/40 text-red-400';
 
             case 'DOWNLOADING':
-                return 'bg-blue-900/40 text-blue-400';
+                return 'bg-blue-900/40 text-blue-300';
 
             case 'PROCESSING':
                 return 'bg-purple-900/40 text-purple-400';
@@ -256,7 +259,7 @@ export default function AdminMusicPage() {
                 return 'bg-yellow-900/40 text-yellow-400';
 
             default:
-                return 'bg-slate-800 text-slate-300';
+                return 'bg-white/5 text-zinc-300';
         }
     };
 
@@ -285,69 +288,111 @@ export default function AdminMusicPage() {
     };
 
     return (
-        <main className="
-            min-h-screen
-            bg-slate-950
-            text-white
-            p-10
-        ">
+        <SiteShell>
+
+            <PageTopBar eyebrow="Music library" title="Music downloader" />
 
             <div className="
-                max-w-7xl
-                mx-auto
+                space-y-8
+                p-4
+                pb-16
+                sm:p-6
+                lg:p-10
             ">
 
-                <div className="
-                    flex
-                    items-center
-                    justify-between
-                    mb-10
+                <section className="
+                    relative
+                    overflow-hidden
+                    rounded-3xl
+                    bg-gradient-to-br
+                    from-blue-600
+                    via-blue-800
+                    to-[#050b18]
+                    p-6
+                    sm:p-8
+                    lg:p-10
                 ">
-                    <div>
-                        <h1 className="
-                            text-5xl
-                            font-bold
-                            text-blue-400
-                        ">
-                            Music Downloader
-                        </h1>
 
-                        <p className="
-                            text-slate-400
-                            mt-2
-                        ">
-                            Download music from YouTube or YouTube Music
-                        </p>
+                    <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
+                    <div className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-cyan-400/20 blur-3xl" />
+
+                    <div className="
+                        relative
+                        flex
+                        flex-wrap
+                        items-end
+                        justify-between
+                        gap-4
+                    ">
+                        <div>
+                            <p className="
+                                text-xs
+                                font-semibold
+                                uppercase
+                                tracking-[0.25em]
+                                text-blue-100/70
+                            ">
+                                Your collection
+                            </p>
+
+                            <h2 className="
+                                mt-2
+                                text-4xl
+                                font-black
+                                tracking-tight
+                                sm:text-5xl
+                            ">
+                                Music Downloader
+                            </h2>
+
+                            <p className="
+                                mt-3
+                                max-w-lg
+                                text-sm
+                                text-blue-100/70
+                            ">
+                                Download music from YouTube or YouTube Music
+                            </p>
+                        </div>
+
+                        <button
+                            onClick={loadJobs}
+                            className="
+                                rounded-full
+                                border
+                                border-white/25
+                                bg-white/10
+                                px-5
+                                py-2.5
+                                text-sm
+                                font-semibold
+                                text-white
+                                backdrop-blur
+                                transition
+                                hover:bg-white/20
+                            "
+                        >
+                            Refresh
+                        </button>
                     </div>
 
-                    <button
-                        onClick={loadJobs}
-                        className="
-                            bg-slate-800
-                            hover:bg-slate-700
-                            px-5
-                            py-3
-                            rounded-xl
-                            transition
-                        "
-                    >
-                        Refresh
-                    </button>
-                </div>
+                </section>
 
                 {/* DOWNLOAD FORM */}
 
                 <div className="
-                    bg-slate-900
-                    rounded-2xl
+                    rounded-3xl
+                    border
+                    border-white/5
+                    bg-white/[0.03]
                     p-6
-                    mb-10
+                    mb-8
                 ">
 
                     <h2 className="
                         text-2xl
                         font-bold
-                        text-blue-400
+                        text-blue-300
                         mb-5
                     ">
                         Add Music
@@ -378,9 +423,9 @@ export default function AdminMusicPage() {
                             className="
                                 flex-1
                                 min-w-[280px]
-                                bg-slate-950
+                                bg-[#0a1322]
                                 border
-                                border-slate-700
+                                border-white/10
                                 focus:border-blue-500
                                 outline-none
                                 rounded-xl
@@ -404,9 +449,9 @@ export default function AdminMusicPage() {
                             title="Optional. Single song: track number. Playlist: starting track number (default 1)."
                             className="
                                 w-40
-                                bg-slate-950
+                                bg-[#0a1322]
                                 border
-                                border-slate-700
+                                border-white/10
                                 focus:border-blue-500
                                 outline-none
                                 rounded-xl
@@ -425,8 +470,8 @@ export default function AdminMusicPage() {
                             className="
                                 bg-blue-600
                                 hover:bg-blue-500
-                                disabled:bg-slate-700
-                                disabled:text-slate-500
+                                disabled:bg-white/5
+                                disabled:text-zinc-500
                                 px-7
                                 py-4
                                 rounded-xl
@@ -444,7 +489,7 @@ export default function AdminMusicPage() {
 
                     <p className="
                         text-xs
-                        text-slate-500
+                        text-zinc-500
                         mt-3
                     ">
                         Track number is optional. For a single song it is saved as the track number; for a playlist it is the starting number (default 1).
@@ -474,8 +519,10 @@ export default function AdminMusicPage() {
                 {/* DOWNLOADS */}
 
                 <div className="
-                    bg-slate-900
-                    rounded-2xl
+                    rounded-3xl
+                    border
+                    border-white/5
+                    bg-white/[0.03]
                     p-6
                 ">
 
@@ -489,13 +536,13 @@ export default function AdminMusicPage() {
                             <h2 className="
                                 text-2xl
                                 font-bold
-                                text-blue-400
+                                text-blue-300
                             ">
                                 Recent Downloads
                             </h2>
 
                             <p className="
-                                text-slate-400
+                                text-zinc-400
                                 text-sm
                                 mt-1
                             ">
@@ -515,7 +562,7 @@ export default function AdminMusicPage() {
                                 w-10
                                 h-10
                                 border-4
-                                border-slate-700
+                                border-white/10
                                 border-t-blue-500
                                 rounded-full
                                 animate-spin
@@ -527,7 +574,7 @@ export default function AdminMusicPage() {
                         <div className="
                             text-center
                             py-20
-                            text-slate-500
+                            text-zinc-500
                         ">
                             No downloads yet.
                         </div>
@@ -543,11 +590,11 @@ export default function AdminMusicPage() {
                                 <div
                                     key={job.id}
                                     className="
-                                        bg-slate-950
+                                        bg-[#0a1322]
                                         rounded-xl
                                         p-4
                                         border
-                                        border-slate-800
+                                        border-white/5
                                     "
                                 >
 
@@ -565,7 +612,7 @@ export default function AdminMusicPage() {
                                             shrink-0
                                             rounded-lg
                                             overflow-hidden
-                                            bg-slate-800
+                                            bg-white/5
                                         ">
 
                                             {job.thumbnailUrl ? (
@@ -592,7 +639,7 @@ export default function AdminMusicPage() {
                                                     flex
                                                     items-center
                                                     justify-center
-                                                    text-slate-600
+                                                    text-zinc-600
                                                     text-2xl
                                                 ">
                                                     ♪
@@ -638,7 +685,7 @@ export default function AdminMusicPage() {
                                             </div>
 
                                             <p className="
-                                                text-slate-400
+                                                text-zinc-400
                                                 text-sm
                                                 mt-1
                                                 truncate
@@ -658,7 +705,7 @@ export default function AdminMusicPage() {
                                                 flex
                                                 gap-4
                                                 text-xs
-                                                text-slate-500
+                                                text-zinc-500
                                                 mt-2
                                             ">
 
@@ -696,7 +743,7 @@ export default function AdminMusicPage() {
                                             <details className="
                                                 mt-4
                                                 border-t
-                                                border-slate-800
+                                                border-white/5
                                                 pt-3
                                             ">
 
@@ -738,7 +785,7 @@ export default function AdminMusicPage() {
 
             </div>
 
-        </main>
+        </SiteShell>
     );
 }
 

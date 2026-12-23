@@ -45,18 +45,20 @@ export default function MediaCard({
           border
           border-white/5
           bg-white/[0.03]
+          p-2.5
           shadow-xl
           shadow-black/30
           transition
           duration-300
-          group-hover:scale-[1.04]
+          group-hover:-translate-y-0.5
           group-hover:border-blue-500/30
+          group-hover:bg-white/[0.05]
         "
       >
 
         <Link
           href={`/title/${item.id}`}
-          className="relative block h-[150px] bg-black"
+          className="relative block h-[140px] overflow-hidden rounded-xl bg-zinc-950"
         >
 
           {!hovered || !preview ? (
@@ -64,7 +66,7 @@ export default function MediaCard({
               <img
                 src={poster}
                 alt={item.title ?? 'Media'}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-900/50 to-slate-900 text-3xl text-blue-300/50">
@@ -93,28 +95,61 @@ export default function MediaCard({
             "
           />
 
+          <span
+            className="
+              pointer-events-none
+              absolute
+              bottom-3
+              right-3
+              flex
+              h-9
+              w-9
+              translate-y-2
+              items-center
+              justify-center
+              rounded-full
+              bg-blue-600
+              text-white
+              opacity-0
+              shadow-lg
+              shadow-blue-900/50
+              transition
+              duration-200
+              group-hover:translate-y-0
+              group-hover:opacity-100
+            "
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="ml-0.5 h-4 w-4"
+            >
+              <path d="M8 5v14l11-7L8 5z" />
+            </svg>
+          </span>
+
         </Link>
 
         {progress > 0 && progress < 100 && (
-          <div className="h-1 w-full bg-white/10">
+          <div className="mx-1 mt-2 h-1 overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full bg-blue-500"
+              className="h-full rounded-full bg-blue-500"
               style={{ width: `${progress}%` }}
             />
           </div>
         )}
 
-        <div className="p-4">
+        <div className="p-3">
 
           <Link href={`/title/${item.id}`}>
 
-            <h3 className="truncate text-base font-bold text-white transition hover:text-blue-400">
+            <h3 className="truncate text-sm font-bold text-white transition group-hover:text-blue-300">
               {item.title ?? item.name ?? 'Untitled'}
             </h3>
 
           </Link>
 
-          <div className="mt-2 flex items-center gap-2 text-sm text-zinc-400">
+          <div className="mt-1.5 flex items-center gap-2 text-xs text-zinc-400">
 
             {item.year && <span>{item.year}</span>}
 
@@ -129,7 +164,7 @@ export default function MediaCard({
 
           <div
             className={`
-              mt-4
+              mt-3
               flex
               gap-2
               transition
@@ -144,12 +179,12 @@ export default function MediaCard({
             <Link
               href={`/watch/${item.id}`}
               className="
-                rounded-lg
+                rounded-full
                 bg-blue-600
                 px-4
                 py-2
-                text-sm
-                font-semibold
+                text-xs
+                font-bold
                 text-white
                 transition
                 hover:bg-blue-500
@@ -161,15 +196,18 @@ export default function MediaCard({
             <Link
               href={`/title/${item.id}`}
               className="
-                rounded-lg
-                bg-white/10
+                rounded-full
+                border
+                border-white/10
+                bg-white/5
                 px-4
                 py-2
-                text-sm
+                text-xs
                 font-semibold
-                text-white
+                text-zinc-300
                 transition
-                hover:bg-white/20
+                hover:bg-white/10
+                hover:text-white
               "
             >
               Details
